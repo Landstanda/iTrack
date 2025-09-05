@@ -17,9 +17,63 @@
   <link rel="icon" type="image/png" href="/src/assets/blinkspeech.png" />
   <link rel="apple-touch-icon" href="/src/assets/blinkspeech.png" />
   </head>
-
+ 
   <body>
     <div id="root"></div>
+
+    <!-- Minimal debug overlay to surface runtime errors and blank-screen causes -->
+    <style>
+      #debug-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.8);
+        color: #fff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        padding: 12px 16px;
+        overflow: auto;
+        z-index: 999999;
+        display: none;
+        white-space: pre-wrap;
+      }
+      #debug-overlay h3 { margin: 0 0 8px 0; font-size: 14px; }
+      #debug-overlay .muted { opacity: .75 }
+    </style>
+    <div id="debug-overlay"></div>
+    <script>
+      (function () {
+        const overlay = document.getElementById('debug-overlay');
+        function show(msg) {
+          overlay.style.display = 'block';
+          overlay.innerHTML = msg + '\n\n' + (overlay.innerHTML || '');
+          console.error('[DebugOverlay]', msg);
+        }
+        window.addEventListener('error', function (e) {
+          show('JS Error: ' + (e.error && e.error.stack ? e.error.stack : e.message));
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          show('Unhandled Promise Rejection: ' + (e.reason && e.reason.stack ? e.reason.stack : e.reason));
+        });
+        // If React hasn't rendered anything within 2500ms, surface DOM state to help debug blank screen
+        setTimeout(function () {
+          const root = document.getElementById('root');
+          if (root && root.childElementCount === 0) {
+            show(
+              'Blank screen watchdog: no React content in #root after 2.5s.\n' +
+              'Environment:\n' +
+              '  UA: ' + navigator.userAgent + '\n' +
+              '  Location: ' + location.href + '\n' +
+              '  DevServer: Vite\n' +
+              'DOM snapshot (#root outerHTML):\n' + root.outerHTML
+            );
+          }
+        }, 2500);
+        // Expose helper for app code
+        window.__showOverlay = show;
+      })();
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,371 +1,259 @@
-# Blink Speech
+# Blink Speech: Eye-Tracking Image Grid (Child-Focused AAC)
 
-> **Turning blinks and gaze into voice – communication without boundaries.**
+Assistive communication system that helps nonverbal children communicate by tracking their gaze on a grid of images. A subtle highlight follows the child’s eyes across images; if they dwell on an image for a configurable time, it is selected. A future heatmap view will summarize where the child looked during the session.
 
-Blink Speech is a revolutionary browser-based assistive communication application that transforms eye blink patterns and gaze gestures into spoken phrases using advanced computer vision and speech synthesis. Built with modern web technologies, it operates entirely client-side to ensure maximum privacy and accessibility.
-
-[![Demo Video](https://img.shields.io/badge/�_Demo-Watch_Video-brightgreen?style=for-the-badge)](https://youtu.be/evakcT6qGRI)
-[![Documentation](https://img.shields.io/badge/📚_Documentation-Read_Docs-blue?style=for-the-badge)](./docs/README.md)
-[![Live Site](https://img.shields.io/badge/🌐_Live_Site-Open_App-brightgreen?style=for-the-badge)](https://blink-speech.vercel.app)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](./LICENSE)
+This document reflects the current state of this fork/adaptation of Blink Speech, including what is implemented today, what’s in progress, and what is planned next. It also explains how to use the app and how the codebase is organized so contributors can continue the work smoothly.
 
 ---
 
-## 📊 **Project Stats**
+## Purpose and High-Level Experience
 
-![GitHub stars](https://img.shields.io/github/stars/akshad-exe/Blink-Speech?style=social)
-![GitHub forks](https://img.shields.io/github/forks/akshad-exe/Blink-Speech?style=social)
-![GitHub issues](https://img.shields.io/github/issues/akshad-exe/Blink-Speech)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/akshad-exe/Blink-Speech)
-![GitHub last commit](https://img.shields.io/github/last-commit/akshad-exe/Blink-Speech)
-![GitHub code size](https://img.shields.io/github/languages/code-size/akshad-exe/Blink-Speech)
+- The child is presented with a simple grid (2+ tiles) of clear, high-contrast images (or words-as-tiles).
+- As the child looks around, a gentle outline highlights the tile they are currently gazing at (this follows their gaze).
+- When the child keeps their gaze on a tile for a dwell period (e.g., 1.5s), the tile is selected (visual feedback confirms selection).
+- A “Map/Heatmap” view (planned) will show a visual summary of where the child looked during a session to help parents/therapists measure attention and interest patterns.
 
----
-
-## ✨ **Key Features**
-
-🎯 **Real-time Gesture Recognition** - Advanced computer vision detects blinks and gaze directions  
-🗣️ **Natural Speech Synthesis** - High-quality text-to-speech using Web Speech API  
-🎨 **Fully Customizable** - Create your own gesture-to-phrase mappings  
-🔒 **Privacy-First** - All processing happens locally, no video data transmitted  
-⚡ **Zero Installation** - Runs in any modern web browser with HTTPS  
-♿ **Accessibility-Focused** - Designed for users with motor impairments and speech limitations  
-🌍 **Multi-language Support** - Works with any language or custom phrases  
-📱 **Cross-Platform** - Compatible with desktop, tablet, and mobile devices  
-
-## 🛠️ **Technology Stack**
-
-![React](https://img.shields.io/badge/React_18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![MediaPipe](https://img.shields.io/badge/MediaPipe-4285F4?style=for-the-badge&logo=google&logoColor=white)
-![WebGazer.js](https://img.shields.io/badge/WebGazer.js-FF6F00?style=for-the-badge&logo=javascript&logoColor=white)
-![TensorFlow.js](https://img.shields.io/badge/TensorFlow.js-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Radix UI](https://img.shields.io/badge/Radix_UI-161618?style=for-the-badge&logo=radix-ui&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js_API-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
-![Web Speech API](https://img.shields.io/badge/Web_Speech_API-FF4081?style=for-the-badge&logo=googlechrome&logoColor=white)
+Focus: Extremely simple, low-cognitive-load UI for the child; clear, parent-friendly setup to manage folders and images.
 
 ---
 
-## 🌍 **Vision & Impact**
+## Current Status (Summary)
 
-### **Everyone Deserves a Voice**
-
-Blink Speech was born from a simple yet powerful belief: **communication is a fundamental human right**. By transforming natural eye movements into spoken words, we're breaking down barriers that prevent people from expressing their thoughts, needs, and emotions.
-
-### **Who We Help**
-
-🏥 **Healthcare Patients**
-- ICU patients who cannot speak due to intubation
-- Post-surgery recovery when vocal communication is difficult
-- Individuals with locked-in syndrome or severe paralysis
-- Emergency communication when traditional methods fail
-
-♿ **People with Disabilities**
-- ALS (Lou Gehrig's disease) patients as speech deteriorates
-- Individuals with muscular dystrophy or cerebral palsy
-- Stroke survivors during speech therapy recovery
-- Anyone with motor impairments affecting traditional communication
-
-⏰ **Temporary Conditions**
-- Recovery from oral or throat surgery
-- Severe laryngitis or vocal cord issues
-- Medication side effects affecting speech
-- Fatigue-related communication difficulties
-
-🌍 **Global Accessibility**
-- Works in any language or cultural context
-- No specialized hardware or expensive equipment required
-- Runs on existing devices (computers, tablets, phones)
-- Free and open-source for maximum accessibility
+- Frontend is powered by Vite + React + TypeScript.
+- Backend API (Next.js) is included for server-side storage, but Phase 1 uses local device storage for simplicity and rapid testing.
+- Camera-based gaze prediction uses WebGazer, lazily initialized only when tracking starts.
+- The mobile session layout is optimized to show “almost only images,” with compact floating controls. Grid on phones is restricted to 1–2 rows/columns and defaults to 2×1 (or 1×1 if there’s a single image).
+- Parent setup allows creating/selecting a folder, uploading images, and setting grid/dwell parameters. Session start now passes config via sessionStorage (not URL) and loads images by folder.
 
 ---
 
-## 🚀 **Quick Start**
+## Features and Implementation Status
 
-### **For Users**
-1. **📱 Try the Demo Video**: [YouTube Demo](https://youtu.be/evakcT6qGRI)
-2. **📖 Read the User Guide**: [Complete usage instructions](./docs/user-guide.md)
-3. **🎯 Complete Calibration**: Follow the 5-point setup for optimal accuracy
-4. **🗣️ Start Communicating**: Use blinks and gaze to speak!
+Implemented
+- Parent Setup (menu)
+  - Folder management (local index) and selection
+  - Image upload to local storage (Data URLs)
+  - Grid configuration (columns/rows)
+    - Desktop/tablet: 2–4 allowed
+    - Phone: 1–2 only; default 2×1 (auto 1×1 if only one image)
+  - Dwell-time configuration (min dwell, smoothing window, confidence threshold, cooldown)
+- Session (image grid)
+  - Eye tracking with WebGazer (lazy-init on “Start Tracking”)
+  - Dwell-time selection algorithm
+    - Weighted smoothing window
+    - Confidence threshold
+    - Hysteresis via entry/exit radii
+    - Cooldown after selection
+  - Visual feedback
+    - Subtle “gazing” highlight
+    - Animated dwell ring while selecting
+    - Selection badge when a tile is selected
+  - Mobile-first layout (phones)
+    - “Nearly all images” experience
+    - Compact floating controls:
+      - Home (top-left)
+      - Refresh, Toggle labels, Start/Stop tracking (top-right)
+    - Maximal tile sizing via viewport-based computation
+    - Labels hidden by default on phones (toggle via the map icon)
+  - Desktop/tablet layout
+    - Lighter chrome; summary header retained
+    - Refresh + Start/Stop controls available
+- Storage
+  - Local storage strategy for Phase 1 (device-only, fast iteration)
+  - Session config passed via sessionStorage; session page loads images by folder
+- Backend (available; partial)
+  - API route stubs for folders, listing images, file serving
+  - Upload endpoint is placeholder (multipart work pending)
+  - Intended Fly.io volume mount path `/app/images`
 
-### **For Developers**
-1. **📥 Clone the Repository**
-   ```bash
-   git clone https://github.com/akshad-exe/Blink-Speech.git
-   cd Blink-Speech
-   ```
+In Progress / Partially Done
+- Words-as-tiles support in grid renderer (rendering path complete); UI for building words grids can be surfaced next.
 
-2. **⚙️ Install Dependencies**
-   ```bash
-   # Frontend
-   cd frontend && npm install
-   
-   # Backend
-   cd ../backend && npm install
-   ```
-
-3. **🔧 Configure Environment**
-   - Set up [Supabase](https://supabase.com) project
-   - Copy `.env.example` files and configure variables
-   - See [Installation Guide](./docs/installation.md) for details
-
-4. **🎬 Run Development Servers**
-   ```bash
-   # Terminal 1 - Frontend (https://localhost:5173)
-   cd frontend && npm run dev
-   
-   # Terminal 2 - Backend (http://localhost:3001)
-   cd backend && npm run dev
-   ```
-
----
-
-## 📚 **Complete Documentation**
-
-### **📖 User Documentation**
-- [📋 **User Guide**](./docs/user-guide.md) - How to use Blink Speech effectively
-- [🔧 **Troubleshooting**](./docs/troubleshooting.md) - Solve common issues
-- [⚙️ **Configuration**](./docs/configuration.md) - Customize settings and preferences
-
-### **🏗️ Technical Documentation**
-- [🛠️ **Installation Guide**](./docs/installation.md) - Development and production setup
-- [🏛️ **Architecture Overview**](./docs/architecture.md) - System design and data flow
-- [💻 **Development Guide**](./docs/development-guide.md) - Contributing and best practices
-- [🧩 **Frontend Components**](./docs/frontend-components.md) - React components and hooks
-- [🔗 **API Documentation**](./docs/api-documentation.md) - Backend endpoints and database
-
-### **🔬 Core Technologies**
-- [👁️ **Gesture Detection**](./docs/gesture-detection.md) - Computer vision implementation
-- [🌐 **Frontend Architecture**](./docs/frontend.md) - React + Vite structure
-- [🚀 **Deployment Guide**](./docs/deployment.md) - Production deployment
-
-📋 **[Complete Documentation Hub](./docs/README.md)** - Start here for all documentation
+Planned / Not Yet Built
+- Heatmap view
+  - Per-session fixation and gaze-path visualization (“Map” button will open it)
+  - Save and replay sessions
+- Robust upload to server (proper multipart form in Next.js API)
+- Cloud storage option (e.g., Cloudinary)
+- Calibration experience (quick, non-blocking)
+- Remote companion/monitor app (parent/therapist phone)
+  - Watch live gaze traces/heatmap
+  - Live switch of child’s grid images
+  - Reset runs, manage sessions remotely
+- Dwell auto-select + TTS playback mode (parent-configurable)
+- Additional signals: facial expression (e.g., smile) tracking
+  - Timeline markers on the heatmap when smiling or expressive events occur
 
 ---
 
-## 👥 **Team**
+## How To Use (Parents / Therapists)
 
-| Role | Name | GitHub | 
-|------|------|---------|
-| 🧠 **Project Lead** | Md Athar Jamal Makki | [@atharhive](https://github.com/atharhive) |
-| 🎨 **Frontend Lead** | Akshad Jogi | [@akshad-exe](https://github.com/akshad-exe) |
-| 🛠️ **Backend Lead** | Ayush Sarkar | [@dev-Ninjaa](https://github.com/dev-Ninjaa) | 
----
+Prerequisites
+- Desktop or laptop with a camera (initial setup). Phone can be used as the child’s display; a phone camera can also be used for direct tracking with device mounting (early stage performance varies).
+- Node 18+ recommended for running locally.
 
-## 🎯 **How It Works**
+Run locally
+1) Frontend
+   - In a terminal:
+     - `cd blink-speech/frontend`
+     - `npm install`
+     - `npm run dev`
+   - By default, Vite serves the app at http://localhost:8081 (configured in `vite.config.ts`).
 
-### **1. 👁️ Gesture Recognition**
-Advanced computer vision powered by MediaPipe and WebGazer.js detects:
-- **Blink Patterns**: Single, double, triple, and long blinks
-- **Gaze Directions**: Left, right, up, down, and center positioning
-- **Combined Gestures**: Blinks + gaze for complex communication (20+ combinations)
+2) Backend (optional during Phase 1)
+   - In another terminal:
+     - `cd blink-speech/backend`
+     - `npm install`
+     - `npm run dev`
+   - Serves API routes at http://localhost:3001. Note: upload is currently a placeholder. Phase 1 uses device local storage.
 
-### **2. 🎯 Real-time Processing**
-- **<150ms Detection Latency**: Near-instantaneous gesture recognition
-- **Eye Aspect Ratio (EAR)**: Scientific method for accurate blink detection
-- **Adaptive Thresholds**: Automatic calibration for optimal performance
-- **15-30 FPS Processing**: Smooth real-time operation
+Using the app
+1) Open http://localhost:8081 in your desktop browser.
+2) Parent Setup
+   - Create/select a folder
+   - Upload images (JPG/PNG/WebP)
+   - Choose grid size (desktop: 2–4; phone: 1–2 only)
+   - Set dwell time and advanced parameters if needed
+   - Click “Start Communication Session”
+3) Session (phone-first)
+   - On a phone (via DevTools Port Forwarding or same LAN), open the session page
+   - Use the compact controls:
+     - Home: back to menu
+     - Refresh: reload folder images
+     - Map: toggle labels for now (heatmap UI coming)
+     - Start/Stop: enable or disable tracking
+   - Look at an image to highlight it; keep looking to select it (dwell ring fills)
+   - You can also tap tiles to simulate selection
 
-### **3. 🗣️ Speech Synthesis**
-- **Web Speech API**: High-quality, natural-sounding voices
-- **Multi-language Support**: Works with any language
-- **Customizable Voice**: Adjust rate, pitch, and volume
-- **<1s Speech Latency**: From gesture to spoken word
-
-### **4. 🔒 Privacy & Security**
-- **100% Local Processing**: No video data ever leaves your device
-- **HTTPS Encryption**: Secure communication protocols
-- **Anonymous Usage**: No personal information required
-- **Local Storage**: Settings saved securely on your device
-
----
-
-## 🏥 **Medical & Healthcare Applications**
-
-### **Critical Care Benefits**
-🚨 **Emergency Communication**: Instant access to critical phrases ("Help", "Pain", "Emergency")  
-📊 **Patient Monitoring**: Non-verbal feedback for medical assessment  
-🔄 **Telemedicine Integration**: Remote patient communication capabilities  
-⚡ **Rapid Response**: Immediate notification systems for urgent needs
-
-### **Rehabilitation Support**
-🧠 **Stroke Recovery**: Bridge communication during speech therapy  
-💪 **Motor Skill Development**: Eye-tracking exercises aid neurological recovery  
-📈 **Progress Tracking**: Monitor improvement in motor control and communication  
-🎯 **Adaptive Learning**: System learns and adapts to individual capabilities
-
-### **Long-term Care**
-🏠 **Home Healthcare**: Enables independent communication with caregivers  
-📱 **Family Connection**: Stay connected with loved ones remotely  
-🔔 **Alert Systems**: Customizable emergency and routine notifications  
-📝 **Care Documentation**: Optional logging for healthcare providers
+Tips
+- Lighting and camera angle matter. Try to keep the child’s face well-lit and camera roughly at eye level.
+- If tracking seems jittery, increase smoothingWindow or minimum dwell time in Parent Setup.
 
 ---
 
-## 📊 **Performance & Compatibility**
+## Developer Guide
 
-### **System Specifications**
-- **Detection Accuracy**: >95% in optimal conditions
-- **Latency**: <150ms gesture recognition, <1s speech output
-- **Frame Rate**: Adaptive 15-30 FPS based on device capabilities
-- **Memory Usage**: <100MB typical operation
-- **Storage**: ~50MB for complete application cache
+Quick architecture view
+- Frontend (Vite + React + TS)
+  - Routing, parent setup, session page, gaze selection hook, local storage utilities
+- Backend (Next.js API)
+  - Minimal API routes for image folders and files; upload stub
+- Storage
+  - Phase 1: LocalStorage/Data URLs for images
+  - Backend designed for later Fly.io volume-based persistence
 
-### **Browser Support**
-| Browser | Version | MediaPipe | WebGazer | Speech API | Status |
-|---------|---------|:---------:|:--------:|:----------:|:------:|
-| Chrome | 80+ | ✅ | ✅ | ✅ | ✅ **Optimal** |
-| Firefox | 75+ | ✅ | ✅ | ✅ | ✅ **Excellent** |
-| Safari | 13+ | ✅ | ⚠️ | ✅ | ✅ **Good** |
-| Edge | 80+ | ✅ | ✅ | ✅ | ✅ **Excellent** |
+Key files (by responsibility)
+- App shell and entry
+  - `blink-speech/frontend/src/main.tsx` – React mount + blank-screen hardening
+  - `blink-speech/frontend/src/App.tsx` – Routes, session config handoff via sessionStorage
+- Parent setup (menu)
+  - `blink-speech/frontend/src/components/parent/ParentSetup.tsx` – Folder selection, upload, grid/dwell config
+  - `blink-speech/frontend/src/components/parent/FolderSelector.tsx` – Folder list, create/select
+  - `blink-speech/frontend/src/components/parent/ImageUploader.tsx` – Device-local uploads
+- Session (child-facing)
+  - `blink-speech/frontend/src/pages/ImageSession.tsx` – Mobile-first layout, floating controls, dynamic tiling, tracking lifecycle
+  - `blink-speech/frontend/src/components/session/ImageGrid.tsx` – Grid renderer, dwell ring, labels toggle, square/non-square tiles
+  - `blink-speech/frontend/src/hooks/useGazeSelection.ts` – Dwell algorithm, smoothing, hysteresis, cooldown
+- Image APIs and storage
+  - `blink-speech/frontend/src/api/imageApi.ts` – Client logic (local vs backend), folder/index helpers
+  - `blink-speech/frontend/src/utils/imageStorage.ts` – Local storage strategy, cache, quota estimates
+- Types and utilities
+  - `blink-speech/frontend/src/types/imageTypes.ts` – Image metadata, dwell/grid config, strategy interface
+  - `blink-speech/frontend/src/hooks/use-mobile.tsx` – Mobile breakpoint detection
+- Backend API
+  - `blink-speech/backend/pages/api/images/folders.ts` – List folders on server volume
+  - `blink-speech/backend/pages/api/images/[folder].ts` – List images in server folder
+  - `blink-speech/backend/pages/api/images/file/[...path].ts` – Serve image files
+  - `blink-speech/backend/pages/api/images/upload.ts` – Upload stub (multipart handling to be implemented)
+  - `blink-speech/backend/utils/imageStorage.ts` – Server-side Fly volume strategy
 
-### **Device Compatibility**
-🖥️ **Desktop**: Windows, macOS, Linux - Full feature support  
-📱 **Tablet**: iPad, Android tablets - Optimized touch interface  
-📲 **Mobile**: Smartphone support with adaptive UI  
-🎥 **Cameras**: Built-in webcams, USB cameras, HD recommended
+Gaze selection details (current)
+- Inputs: stream of gaze predictions (x, y, confidence), per-frame timestamps
+- Smoothing: Exponential weighting over a configurable window (e.g., 250–400ms)
+- Confidence gating: ignore gaze points under threshold (e.g., 0.3)
+- Hysteresis: entry vs exit radii to prevent flicker at boundaries
+- Dwell: time accumulation with cooldown post selection
+- Output: `currentGazeTarget`, `dwellState` (progress, last point), `onImageSelected(imageId)`
 
----
+Mobile layout details
+- Phone layout hides heavy chrome, maximizes images
+- Column/Row clamps: 1–2 only, default 2×1 (or 1×1 for a single image)
+- Dynamic tile size computed from viewport width/height, gaps, and a small reserved top control bar
+- Labels are hidden by default (toggleable)
 
-## 🚀 **Roadmap & Future Features**
-
-### **🔮 Version 2.0 (In Development)**
-- 🧠 **AI-Powered Phrase Prediction**: Context-aware phrase suggestions
-- 🌍 **Enhanced Multi-language**: 50+ languages with native voices
-- 📊 **Analytics Dashboard**: Usage patterns and communication insights
-- 🔗 **Healthcare Integrations**: Direct API connections to medical systems
-
-### **🌟 Future Innovations**
-- 👓 **AR/VR Integration**: Wearable device support (AR glasses, smart contact lenses)
-- 🤖 **Machine Learning**: Personalized gesture recognition improvement
-- 🏥 **Medical Partnerships**: Integration with hospital communication systems
-- 🌐 **Offline PWA**: Complete offline functionality as Progressive Web App
-- 🎮 **Gamification**: Interactive learning and practice modes
-
-### **🤝 Community Features**
-- 👥 **Gesture Sharing**: Community-driven phrase mappings
-- 📚 **Learning Resources**: Tutorials and best practices
-- 🔧 **Plugin System**: Extensible architecture for custom integrations
-- 📱 **Mobile Apps**: Native iOS/Android applications
-
----
-
-## 🌟 **Key Features**
-
-### **🎯 Core Capabilities**
-✅ **Zero Installation** - Works instantly in any modern browser  
-✅ **Complete Privacy** - 100% client-side processing, no data transmission  
-✅ **Real-time Recognition** - <150ms gesture detection latency  
-✅ **Custom Mappings** - Create your own gesture-to-phrase combinations  
-✅ **Multi-language** - Support for any language or custom phrases  
-✅ **Offline Ready** - Core features work without internet connection  
-
-### **♿ Accessibility Features**
-✅ **High Contrast Mode** - Enhanced visibility for users with visual impairments  
-✅ **Large Text Options** - Scalable interface for better readability  
-✅ **Screen Reader Support** - Full compatibility with assistive technologies  
-✅ **Keyboard Navigation** - Complete keyboard accessibility  
-✅ **Voice Customization** - Adjustable speech rate, pitch, and volume  
-✅ **Emergency Mode** - Quick access to critical communication phrases  
-
-### **🔧 Advanced Features**
-✅ **Adaptive Performance** - Automatic optimization based on device capabilities  
-✅ **Calibration System** - Personalized setup for optimal accuracy  
-✅ **Data Export/Import** - Share settings between devices and users  
-✅ **Cloud Sync** - Optional backup and synchronization (Supabase)  
-✅ **SMS Integration** - Send messages via Twilio API  
-✅ **Real-time Logging** - Optional activity tracking for healthcare providers
+Data flow and navigation
+- Parent Setup prepares config, saves it to `sessionStorage` as `session-config`, then navigates to `/session`
+- Session reads config from `sessionStorage` (or URL param), then fetches images for selected folder (if none supplied)
 
 ---
 
-## 🤝 **Contributing**
+## Roadmap and Future Improvements
 
-We welcome contributions from developers, researchers, and accessibility advocates! Here's how you can help:
+1) Heatmap map view (Map button)
+   - Per-session gaze density and fixation maps
+   - Live updating during session
+   - Session replay and export (privacy-first)
 
-### **🛠️ Development**
-- 🐛 **Report Bugs**: [Create an issue](https://github.com/akshad-exe/Blink-Speech/issues/new) with detailed reproduction steps
-- 💡 **Suggest Features**: Share ideas for improving accessibility and usability
-- 🔧 **Submit Code**: Fork, develop, and create pull requests
-- 📝 **Documentation**: Help improve guides, tutorials, and API docs
+2) Robust storage
+   - Proper multipart upload on the backend (`upload.ts`) using formidable/busboy
+   - Fly.io volume integration and/or Cloudinary support
+   - Sync between local device cache and backend when online
 
-### **🧪 Testing & Feedback**
-- 🏥 **Healthcare Professionals**: Provide clinical insights and use case feedback
-- ♿ **Accessibility Users**: Share experiences and improvement suggestions
-- 🌍 **Localization**: Help translate and adapt for different languages/cultures
-- 📊 **Research**: Academic collaboration on computer vision and accessibility
+3) Calibration (lightweight)
+   - Non-blocking calibration prompts for better accuracy
+   - Save per-device calibration
 
-### **📋 Contribution Guidelines**
-1. Read our [Development Guide](./docs/development-guide.md)
-2. Follow our [Code of Conduct](./CODE_OF_CONDUCT.md)
-3. Check existing issues and discussions before creating new ones
-4. Write clear commit messages and documentation
-5. Test thoroughly and include relevant test cases
+4) Dwell-based auto-speak (optional)
+   - If enabled, auto-select after linger and speak via TTS
+   - Parent-configurable timing and voice/volume settings
 
----
+5) Remote monitoring and control (parent/therapist phone)
+   - Observe child’s live eye movement and developing heatmap
+   - Switch images or grids remotely
+   - Reset runs, annotate events (e.g., tasks, prompts)
 
-## 📄 **License**
+6) Additional signals: facial expression (smile) markers
+   - Capture smile likelihood events
+   - Overlay markers in timeline/map to correlate interest with emotion
 
-Blink Speech is open-source software licensed under the [MIT License](./LICENSE). This means you can:
-
-✅ **Use** - For personal, commercial, or research purposes  
-✅ **Modify** - Adapt the code to your specific needs  
-✅ **Distribute** - Share with others or deploy your own version  
-✅ **Contribute** - Help improve the project for everyone  
-
----
-
-## 🆘 **Support & Community**
-
-### **📞 Get Help**
-- 📖 **Documentation**: [Complete guides and tutorials](./docs/README.md)
-- 🔧 **Troubleshooting**: [Common issues and solutions](./docs/troubleshooting.md)
-- 💬 **Discussions**: [GitHub Discussions](https://github.com/akshad-exe/Blink-Speech/discussions) for questions and ideas
-- 🐛 **Bug Reports**: [Issue Tracker](https://github.com/akshad-exe/Blink-Speech/issues) for technical problems
-
-### **🌐 Connect**
-- 🐙 **GitHub**: [@akshad-exe/Blink-Speech](https://github.com/akshad-exe/Blink-Speech)
-- 📧 **Contact**: For accessibility partnerships and healthcare integrations
-- 🤝 **Collaborate**: Open to academic research partnerships
-
-### **🚨 Emergency Support**
-For urgent accessibility needs or critical bugs affecting communication:
-1. Create a high-priority GitHub issue
-2. Include detailed system information and reproduction steps
-3. Tag the issue with "urgent" or "accessibility-critical"
+7) Accessibility/Performance
+   - Improve low-light and off-axis robustness
+   - Reduce CPU/GPU load on low-end mobile devices
+   - Add clear fallback messaging (e.g., no camera permission)
 
 ---
 
-## 🙏 **Acknowledgments**
+## Privacy and Safety
 
-**Research & Inspiration**:
-- MediaPipe team at Google for facial landmark detection
-- WebGazer.js contributors for browser-based eye tracking
-- Accessibility research community for guidance and feedback
-- Healthcare professionals providing real-world insights
-
-**Open Source Technologies**:
-- React and Vite communities for modern web development tools
-- TensorFlow.js for browser-based machine learning
-- Supabase for backend infrastructure
-- Tailwind CSS and Radix UI for accessible design systems
-
-**Special Thanks**:
-- Beta testers who provided crucial feedback
-- Accessibility advocates who guided our design decisions
-- Healthcare institutions that shared use case requirements
-- Open source contributors who helped improve the codebase
+- Phase 1 stores images locally (Data URLs) on the device for quick iteration and testing.
+- When backend storage is later enabled, ensure proper encryption at rest and in transit, and obtain explicit consent for any cloud storage.
+- Avoid collecting personally identifiable information about the child unless absolutely necessary and with written consent.
 
 ---
 
-<div align="center">
+## Development Scripts
 
-**🌟 If Blink Speech has helped you or someone you know, please consider starring the repository to help others discover this tool! 🌟**
+Frontend
+- Install: `npm install`
+- Dev server: `npm run dev`
+- Build: `npm run build`
+- Preview: `npm run preview`
 
-[⭐ **Star on GitHub** ⭐](https://github.com/akshad-exe/Blink-Speech)
+Backend
+- Install: `npm install`
+- Dev server: `npm run dev`
 
-*"Communication is a human right. Technology should make it accessible to everyone."*
+---
 
-</div>
+## Contributing
+
+- Keep the child-facing UI uncluttered; prefer simple, recognizable images and minimal text.
+- Add features to Parent Setup or the companion app when possible, not to the child-facing session UI.
+- Maintain strong separation between device-local storage and remote storage to preserve privacy.
+- For new features, include a short “Parent preview” toggle in Setup when you need richer chrome for testing, but keep the phone session layout extremely simple for children.
+
+---
+
+## License
+
+This project is derived from Blink Speech (see LICENSE). Contributions to this adaptation are welcome. Please follow the privacy-first, child-centered design principles outlined above.

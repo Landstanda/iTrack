@@ -7,7 +7,10 @@ import Index from "./pages/Index";
 import Calibration from "./pages/Calibration";
 import Session from "./pages/Session";
 import TestSession from "./pages/TestSession";
+import TestPage from "./pages/TestPage";
 import NotFound from "./pages/NotFound";
+import { ParentSetup } from "./components/parent/ParentSetup";
+import ImageSession from "./pages/ImageSession";
 
 const queryClient = new QueryClient();
 
@@ -18,9 +21,35 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
+          {/* Open directly to Parent Setup (main menu) as per spec */}
+          <Route
+            path="/"
+            element={
+              <ParentSetup
+                onSessionStart={(config) => {
+                  try {
+                    sessionStorage.setItem('session-config', JSON.stringify(config));
+                  } catch {}
+                  window.location.href = `/session`;
+                }}
+              />
+            }
+          />
+          <Route path="/setup" element={
+            <ParentSetup
+              onSessionStart={(config) => {
+                try {
+                  sessionStorage.setItem('session-config', JSON.stringify(config));
+                } catch {}
+                window.location.href = `/session`;
+              }}
+            />
+          } />
+          {/* Keep landing available for later */}
+          <Route path="/landing" element={<Index />} />
+          <Route path="/test-page" element={<TestPage />} />
           <Route path="/calibration" element={<Calibration />} />
-          <Route path="/session" element={<Session />} />
+          <Route path="/session" element={<ImageSession />} />
           <Route path="/test" element={<TestSession />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

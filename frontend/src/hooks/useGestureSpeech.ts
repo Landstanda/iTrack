@@ -6,6 +6,7 @@ import WebGazer from 'webgazer';
 import { calculateEAR } from '@/utils/earUtils';
 import { speakPhrase } from '@/utils/speechSynthesis';
 import { getGazeDirection, setCalibrationData } from '@/utils/gazeUtils';
+import { hasLocalStorage } from '@/utils/imageStorage';
 
 interface GestureSpeechOptions {
   onGestureDetected?: (gesture: string) => void;
@@ -96,14 +97,20 @@ export function useGestureSpeech(
 
   // Load calibration data
   useEffect(() => {
-    const calibrationData = localStorage.getItem('blinkSpeechCalibration');
-    if (calibrationData) {
-      try {
-        const { centerX, centerY, threshold } = JSON.parse(calibrationData);
-        setCalibrationData(centerX, centerY, threshold);
-      } catch (error) {
-        console.error('Failed to load calibration data:', error);
+    try {
+      if (hasLocalStorage()) {
+        const calibrationData = window.localStorage.getItem('blinkSpeechCalibration');
+        if (calibrationData) {
+          try {
+            const { centerX, centerY, threshold } = JSON.parse(calibrationData);
+            setCalibrationData(centerX, centerY, threshold);
+          } catch (error) {
+            console.error('Failed to parse calibration data:', error);
+          }
+        }
       }
+    } catch {
+      console.warn('Local storage unavailable; skipping calibration restore');
     }
   }, []);
 

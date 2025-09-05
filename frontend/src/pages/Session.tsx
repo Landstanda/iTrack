@@ -1,84 +1,58 @@
 import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { GestureGrid } from "@/components/session/GestureGrid";
+import { ImageGrid } from "@/components/session/ImageGrid";
 import { PhrasePreview } from "@/components/session/PhrasePreview";
-import { MappingEditor } from "@/components/session/MappingEditor";
-import { Settings, Mic, MicOff, RotateCcw, Eye, EyeOff, Camera, Play, Square } from "lucide-react";
+import { Settings, Mic, MicOff, RotateCcw, Eye, EyeOff, Camera, Play, Square, Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useGestureSpeech } from "@/hooks/useGestureSpeech";
+import { useGazeSelection } from "@/hooks/useGazeSelection";
+import type { ImageMetadata, GridConfig, DwellConfig } from "@/types/imageTypes";
 
 const Session = () => {
   const { toast } = useToast();
   
   // State variables
-  const [currentPhrase, setCurrentPhrase] = useState("");
-  const [detectedGesture, setDetectedGesture] = useState("");
+  const [selectedImageId, setSelectedImageId] = useState<string>("");
+  const [images, setImages] = useState<ImageMetadata[]>([]);
+  const [gridConfig, setGridConfig] = useState<GridConfig>({
+    columns: 3,
+    rows: 2,
+    minTileSize: 88,
+    gap: 16
+  });
+  const [dwellConfig, setDwellConfig] = useState<DwellConfig>({
+    minDwellTime: 1.5,
+    entryRadius: 20,
+    exitRadius: 30,
+    smoothingWindow: 250,
+    confidenceThreshold: 0.3,
+    cooldownPeriod: 1000
+  });
   const [isSpeechEnabled, setIsSpeechEnabled] = useState(true);
-  const [autoSpeak, setAutoSpeak] = useState(false);
   const [showCamera, setShowCamera] = useState(true);
-  const [showMappingEditor, setShowMappingEditor] = useState(false);
   const [cameraPermission, setCameraPermission] = useState<'granted' | 'denied' | 'pending'>('pending');
   const [isDetectionActive, setIsDetectionActive] = useState(false);
-  const [gestureMapping, setGestureMapping] = useState<Record<string, string>>({
-    "singleBlink": "Hello",
-    "doubleBlink": "Yes",
-    "tripleBlink": "No",
-    "longBlink": "Thank you",
-    "singleBlink_lookLeft": "I need help",
-    "singleBlink_lookRight": "I'm okay",
-    "doubleBlink_lookUp": "Water please",
-    "doubleBlink_lookDown": "I'm tired"
-  });
 
-  // Hook for gesture speech functionality
-  const hookOptions = useMemo(() => ({
-    onGestureDetected: (gesture: string) => {
-      console.log('🎯 Gesture detected:', gesture);
-      console.log('📋 Current gesture mapping:', gestureMapping);
-      console.log('🔍 Looking for phrase for gesture:', gesture);
-      
-      setDetectedGesture(gesture);
-      const phrase = gestureMapping[gesture];
-      
-      if (phrase) {
-        console.log('📝 Phrase found:', phrase);
-        setCurrentPhrase(phrase);
-        
-        // Auto-speak if enabled
-        if (autoSpeak && isSpeechEnabled) {
-          console.log('🗣️ Auto-speaking phrase:', phrase);
-          console.log('Speech state:', { autoSpeak, isSpeechEnabled });
-          const speechResult = speakText(phrase);
-          console.log('Speech result:', speechResult);
-        } else {
-          console.log('Auto-speak disabled:', { autoSpeak, isSpeechEnabled });
-        }
-      } else {
-        console.log('❌ No phrase found for gesture:', gesture);
-        console.log('Available gestures:', Object.keys(gestureMapping));
-        console.log('Available phrases:', Object.values(gestureMapping));
-      }
-    },
-    onPhraseSpoken: (phrase: string) => {
-      console.log('Phrase spoken callback:', phrase);
-      setCurrentPhrase(phrase);
-      
-      // Also auto-speak from this callback if enabled
-      if (autoSpeak && isSpeechEnabled) {
-        console.log('🗣️ Auto-speaking from phrase callback:', phrase);
-        speakText(phrase);
-      }
-    },
-    isActive: isDetectionActive
-  }), [autoSpeak, isSpeechEnabled, isDetectionActive]);
-
+  // Hook for gaze selection functionality
   const {
-    videoRef,
-    isInitialized,
-    startCamera,
-    stopCamera,
-    resetDetection
-  } = useGestureSpeech(gestureMapping, hookOptions);
+    currentGazeTarget,
+    dwellState,
+    resetDwell
+  } = useGazeSelection({
+    images,
+    gridConfig,
+    dwellConfig,
+    onImageSelected: (imageId: string) => {
+      console.log('🎯 Image selected:', imageId);
+      setSelectedImageId(imageId);
+
+      // Find the image and speak its filename (for now)
+      const selectedImage = images.find(img => img.id === imageId);
+      if (selectedImage && isSpeechEnabled) {
+        speakText(selectedImage.filename);
+      }
+    },
+    enabled: isDetectionActive
+  });
 
   // Debug the hook options being passed
   useEffect(() => {
